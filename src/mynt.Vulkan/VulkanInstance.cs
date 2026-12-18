@@ -130,6 +130,10 @@ public sealed unsafe class VulkanInstance : Instance
     }
 
     /// <inheritdoc />
+    public override Surface CreateSurface(in SurfaceInfo info)
+        => new VulkanSurface(_vk, Instance, in info);
+
+    /// <inheritdoc />
     public override void Dispose()
     {
         if (IsDisposed)

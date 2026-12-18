@@ -24,6 +24,13 @@ public abstract class Instance : IDisposable
     /// </summary>
     /// <returns>A list of supported <see cref="Adapter"/>s.</returns>
     public abstract IReadOnlyList<Adapter> QueryAdapters();
+
+    /// <summary>
+    /// Creates a <see cref="Surface"/>.
+    /// </summary>
+    /// <param name="info">The <see cref="SurfaceInfo"/> describing the surface.</param>
+    /// <returns>The created <see cref="Surface"/>.</returns>
+    public abstract Surface CreateSurface(in SurfaceInfo info);
     
     /// <summary>
     /// Dispose of this <see cref="Instance"/>.
