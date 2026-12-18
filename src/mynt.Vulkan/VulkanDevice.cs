@@ -83,6 +83,11 @@ internal sealed unsafe class VulkanDevice : Device
 
         Instance.Log("Creating device.");
         _vk.CreateDevice(PhysicalDevice, &deviceInfo, null, out Device).Check("Create device");
+        
+        Instance.Log("Getting queues.");
+        _vk.GetDeviceQueue(Device, Queues.GraphicsIndex, 0, out Queues.Graphics);
+        _vk.GetDeviceQueue(Device, Queues.PresentIndex, 0, out Queues.Present);
+        _vk.GetDeviceQueue(Device, Queues.ComputeIndex, 0, out Queues.Compute);
     }
     
     public override void Dispose()
