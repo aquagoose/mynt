@@ -11,6 +11,12 @@ public abstract class Device : IDisposable
     public abstract bool IsDisposed { get; protected set; }
 
     /// <summary>
+    /// Creates a <see cref="CommandList"/>.
+    /// </summary>
+    /// <returns>The created <see cref="CommandList"/>.</returns>
+    public abstract CommandList CreateCommandList();
+
+    /// <summary>
     /// Dispose of this <see cref="Device"/>.
     /// </summary>
     public abstract void Dispose();

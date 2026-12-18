@@ -89,7 +89,10 @@ internal sealed unsafe class VulkanDevice : Device
         _vk.GetDeviceQueue(Device, Queues.PresentIndex, 0, out Queues.Present);
         _vk.GetDeviceQueue(Device, Queues.ComputeIndex, 0, out Queues.Compute);
     }
-    
+
+    public override CommandList CreateCommandList()
+        => new VulkanCommandList(_vk, Device, Queues.GraphicsIndex);
+
     public override void Dispose()
     {
         Instance.Log("Destroying device.");

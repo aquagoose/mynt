@@ -63,6 +63,8 @@ else
 Surface surface = instance.CreateSurface(in surfaceInfo);
 Device device = instance.CreateDevice(surface);
 
+CommandList cl = device.CreateCommandList();
+
 bool running = true;
 while (running)
 {
@@ -76,6 +78,8 @@ while (running)
         }
     }
 }
+
+cl.Dispose();
 
 device.Dispose();
 surface.Dispose();
