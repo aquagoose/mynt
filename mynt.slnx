@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/tests/">
+    <File Path="tests\CreateInstance.cs" />
+  </Folder>
   <Project Path="src/mynt.Vulkan/mynt.Vulkan.csproj" />
   <Project Path="src/mynt/mynt.csproj" />
 </Solution>
