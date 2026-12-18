@@ -14,9 +14,4 @@ public abstract class Instance : IDisposable
     /// Dispose of this <see cref="Instance"/>.
     /// </summary>
     public abstract void Dispose();
-
-    public static Instance Create(in InstanceInfo info)
-    {
-        throw new NotImplementedException();
-    }
 }
