@@ -1,9 +1,10 @@
 global using VkDevice = Silk.NET.Vulkan.Device;
+using Silk.NET.Core;
 using Silk.NET.Vulkan;
 
 namespace mynt.Vulkan;
 
-internal sealed class VulkanDevice : Device
+internal sealed unsafe class VulkanDevice : Device
 {
     public override bool IsDisposed { get; protected set; }
 
@@ -12,16 +13,81 @@ internal sealed class VulkanDevice : Device
 
     public readonly PhysicalDevice PhysicalDevice;
     public readonly VkDevice Device;
+    public readonly Queues Queues;
     
     public VulkanDevice(Vk vk, VkInstance instance, PhysicalDevice physicalDevice, VulkanSurface surface)
     {
         _vk = vk;
         _instance = instance;
         PhysicalDevice = physicalDevice;
+
+        uint numQueueFamilies;
+        _vk.GetPhysicalDeviceQueueFamilyProperties(PhysicalDevice, &numQueueFamilies, null);
+        QueueFamilyProperties* queueFamilyProperties = stackalloc QueueFamilyProperties[(int) numQueueFamilies];
+        _vk.GetPhysicalDeviceQueueFamilyProperties(PhysicalDevice, &numQueueFamilies, queueFamilyProperties);
+
+        uint? graphicsFamily = null;
+        uint? presentFamily = null;
+        uint? computeFamily = null;
+        for (uint i = 0; i < numQueueFamilies; i++)
+        {
+            if ((queueFamilyProperties[i].QueueFlags & QueueFlags.GraphicsBit) != 0)
+                graphicsFamily = i;
+            if ((queueFamilyProperties[i].QueueFlags & QueueFlags.ComputeBit) != 0)
+                computeFamily = i;
+            surface.KhrSurface.GetPhysicalDeviceSurfaceSupport(physicalDevice, i, surface.Surface, out Bool32 supported);
+            if (supported)
+                presentFamily = i;
+
+            if (graphicsFamily.HasValue && presentFamily.HasValue && computeFamily.HasValue)
+                break;
+        }
+
+        if (!graphicsFamily.HasValue || !presentFamily.HasValue || !computeFamily.HasValue)
+        {
+            throw new NotSupportedException(
+                $"One or more required queues missing! Queues present: Graphics: {graphicsFamily.HasValue}, Present: {presentFamily.HasValue}, Compute: {computeFamily.HasValue}");
+        }
+
+        Queues.GraphicsIndex = graphicsFamily.Value;
+        Queues.PresentIndex = presentFamily.Value;
+        Queues.ComputeIndex = computeFamily.Value;
+
+        HashSet<uint> uniqueQueueFamilies = Queues.UniqueQueues;
+        DeviceQueueCreateInfo* queueInfos = stackalloc DeviceQueueCreateInfo[uniqueQueueFamilies.Count];
+
+        uint queueIndex = 0;
+        float priority = 1.0f;
+        foreach (uint queue in uniqueQueueFamilies)
+        {
+            queueInfos[queueIndex++] = new DeviceQueueCreateInfo
+            {
+                SType = StructureType.DeviceQueueCreateInfo,
+                QueueCount = 1,
+                QueueFamilyIndex = queue,
+                PQueuePriorities = &priority
+            };
+        }
+
+        PhysicalDeviceFeatures features = new PhysicalDeviceFeatures();
+
+        DeviceCreateInfo deviceInfo = new()
+        {
+            SType = StructureType.DeviceCreateInfo,
+
+            QueueCreateInfoCount = queueIndex, // the index happens to double as a length
+            PQueueCreateInfos = queueInfos,
+            
+            PEnabledFeatures = &features
+        };
+
+        Instance.Log("Creating device.");
+        _vk.CreateDevice(PhysicalDevice, &deviceInfo, null, out Device).Check("Create device");
     }
     
     public override void Dispose()
     {
-        throw new NotImplementedException();
+        Instance.Log("Destroying device.");
+        _vk.DestroyDevice(Device, null);
     }
 }

@@ -61,6 +61,7 @@ else
     throw new PlatformNotSupportedException("Unsupported OS!");
 
 Surface surface = instance.CreateSurface(in surfaceInfo);
+Device device = instance.CreateDevice(surface);
 
 bool running = true;
 while (running)
@@ -76,6 +77,7 @@ while (running)
     }
 }
 
+device.Dispose();
 surface.Dispose();
 instance.Dispose();
 SDL.DestroyWindow(window);

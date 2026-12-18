@@ -137,18 +137,16 @@ public sealed unsafe class VulkanInstance : Instance
     /// <inheritdoc />
     public override Device CreateDevice(Surface surface, Adapter? adapter = null)
     {
-        PhysicalDevice physicalDevice;
-        if (adapter is Adapter a)
-            physicalDevice = new PhysicalDevice(a.Handle);
-        else
+        if (adapter is not Adapter a)
         {
             IReadOnlyList<Adapter> adapters = QueryAdapters();
             if (adapters.Count == 0)
                 throw new NotSupportedException("No supported adapters found!");
-            physicalDevice = new PhysicalDevice(adapters[0].Handle);
+            a = adapters[0];
         }
-
-        return new VulkanDevice(_vk, Instance, physicalDevice, (VulkanSurface) surface);
+        
+        Log(LogSeverity.Info, $"Using adapter {a}");
+        return new VulkanDevice(_vk, Instance, new PhysicalDevice(a.Handle), (VulkanSurface) surface);
     }
 
     /// <inheritdoc />

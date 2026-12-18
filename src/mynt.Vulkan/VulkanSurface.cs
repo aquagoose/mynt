@@ -10,8 +10,8 @@ internal sealed unsafe class VulkanSurface : Surface
 
     private readonly Vk _vk;
     private readonly VkInstance _instance;
-    private readonly KhrSurface _khrSurface;
-
+    
+    public  readonly KhrSurface KhrSurface;
     public readonly SurfaceKHR Surface;
     
     public override SurfaceType Type { get; }
@@ -22,7 +22,7 @@ internal sealed unsafe class VulkanSurface : Surface
         _instance = instance;
         Type = info.Type;
 
-        if (!_vk.TryGetInstanceExtension(_instance, out _khrSurface))
+        if (!_vk.TryGetInstanceExtension(_instance, out KhrSurface))
             throw new Exception("Failed to get Surface extension.");
 
         // yknow sometimes I wish C# had macros
@@ -130,7 +130,7 @@ internal sealed unsafe class VulkanSurface : Surface
         IsDisposed = true;
         
         Instance.Log("Destroying surface.");
-        _khrSurface.DestroySurface(_instance, Surface, null);
-        _khrSurface.Dispose();
+        KhrSurface.DestroySurface(_instance, Surface, null);
+        KhrSurface.Dispose();
     }
 }
