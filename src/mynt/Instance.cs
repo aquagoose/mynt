@@ -15,6 +15,11 @@ public abstract class Instance : IDisposable
     public abstract bool IsDisposed { get; protected set; }
     
     /// <summary>
+    /// Gets the API <see cref="mynt.Backend"/> associated with this instance.
+    /// </summary>
+    public abstract Backend Backend { get; }
+    
+    /// <summary>
     /// Dispose of this <see cref="Instance"/>.
     /// </summary>
     public abstract void Dispose();

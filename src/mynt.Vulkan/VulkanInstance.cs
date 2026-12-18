@@ -16,6 +16,9 @@ public sealed unsafe class VulkanInstance : Instance
     
     public readonly VkInstance Instance;
 
+    /// <inheritdoc />
+    public override Backend Backend => Backend.Vulkan;
+    
     /// <summary>
     /// Create a new Vulkan <see cref="Instance"/>.
     /// </summary>
