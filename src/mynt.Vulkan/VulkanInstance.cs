@@ -78,6 +78,7 @@ public sealed unsafe class VulkanInstance : Instance
             PpEnabledExtensionNames = instanceExtensions
         };
 
+        Log("Creating instance.");
         _vk.CreateInstance(&instanceInfo, null, out Instance).Check("Create instance");
     }
 
@@ -88,6 +89,7 @@ public sealed unsafe class VulkanInstance : Instance
             return;
         IsDisposed = true;
         
+        Log("Destroying instance.");
         _vk.DestroyInstance(Instance, null);
         _vk.Dispose();
     }
