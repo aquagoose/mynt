@@ -18,6 +18,12 @@ public abstract class Instance : IDisposable
     /// Gets the API <see cref="mynt.Backend"/> associated with this instance.
     /// </summary>
     public abstract Backend Backend { get; }
+
+    /// <summary>
+    /// Queries the supported <see cref="Adapter"/>s that can be used to create a <see cref="Device"/>.
+    /// </summary>
+    /// <returns>A list of supported <see cref="Adapter"/>s.</returns>
+    public abstract IReadOnlyList<Adapter> QueryAdapters();
     
     /// <summary>
     /// Dispose of this <see cref="Instance"/>.

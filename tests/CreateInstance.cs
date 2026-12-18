@@ -8,4 +8,8 @@ Instance.MessageLogged += (severity, message) => Console.WriteLine($"[{severity}
 
 Instance instance = new VulkanInstance(new InstanceInfo());
 Console.WriteLine(instance.Backend);
+
+foreach (Adapter adapter in instance.QueryAdapters())
+    Console.WriteLine(adapter);
+
 instance.Dispose();

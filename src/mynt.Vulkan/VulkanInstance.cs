@@ -85,6 +85,50 @@ public sealed unsafe class VulkanInstance : Instance
         _vk.CreateInstance(&instanceInfo, null, out Instance).Check("Create instance");
     }
 
+    public override IReadOnlyList<Adapter> QueryAdapters()
+    {
+        uint numPhysicalDevices;
+        _vk.EnumeratePhysicalDevices(Instance, &numPhysicalDevices, null);
+        PhysicalDevice* physicalDevices = stackalloc PhysicalDevice[(int) numPhysicalDevices];
+        _vk.EnumeratePhysicalDevices(Instance, &numPhysicalDevices, physicalDevices);
+
+        List<Adapter> adapters = new List<Adapter>((int) numPhysicalDevices);
+        for (uint i = 0; i < numPhysicalDevices; i++)
+        {
+            PhysicalDevice dev = physicalDevices[i];
+
+            PhysicalDeviceProperties props;
+            _vk.GetPhysicalDeviceProperties(dev, &props);
+            
+            if (props.ApiVersion < VulkanUtils.ApiVersion)
+                continue;
+
+            PhysicalDeviceMemoryProperties memoryProps;
+            _vk.GetPhysicalDeviceMemoryProperties(dev, &memoryProps);
+
+            nint handle = dev.Handle;
+            string name = new string((sbyte*) props.DeviceName);
+
+            AdapterType type = props.DeviceType switch
+            {
+                PhysicalDeviceType.Other => AdapterType.Unknown,
+                PhysicalDeviceType.IntegratedGpu => AdapterType.Integrated,
+                PhysicalDeviceType.DiscreteGpu => AdapterType.Dedicated,
+                PhysicalDeviceType.VirtualGpu => AdapterType.Unknown,
+                PhysicalDeviceType.Cpu => AdapterType.Software,
+                _ => throw new ArgumentOutOfRangeException()
+            };
+
+            // i can't see a situation where the memory heap count will be less than 1, but worth accounting for.
+            ulong dedicatedMemory = memoryProps.MemoryHeapCount > 0 ? memoryProps.MemoryHeaps[0].Size : 0;
+            AdapterSupports supports = new AdapterSupports();
+
+            adapters.Add(new Adapter(handle, name, type, dedicatedMemory, supports));
+        }
+
+        return adapters;
+    }
+
     /// <inheritdoc />
     public override void Dispose()
     {
