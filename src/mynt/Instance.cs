@@ -31,6 +31,15 @@ public abstract class Instance : IDisposable
     /// <param name="info">The <see cref="SurfaceInfo"/> describing the surface.</param>
     /// <returns>The created <see cref="Surface"/>.</returns>
     public abstract Surface CreateSurface(in SurfaceInfo info);
+
+    /// <summary>
+    /// Create a <see cref="Device"/>/
+    /// </summary>
+    /// <param name="surface">The <see cref="Surface"/> to use during creation of the device.</param>
+    /// <param name="adapter">An optional <see cref="Adapter"/> to associate the device with.
+    /// If <see langword="null"/> provided, the first result of <see cref="QueryAdapters"/> will be used.</param>
+    /// <returns>The created <see cref="Device"/>.</returns>
+    public abstract Device CreateDevice(Surface surface, Adapter? adapter = null);
     
     /// <summary>
     /// Dispose of this <see cref="Instance"/>.
