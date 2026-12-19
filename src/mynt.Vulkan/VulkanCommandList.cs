@@ -42,6 +42,7 @@ internal sealed unsafe class VulkanCommandList : CommandList
     {
         Debug.Assert(CurrentCommandBuffer.Handle != 0, "The command list has not been recorded to!");
         _vk.ResetCommandBuffer(CurrentCommandBuffer, CommandBufferResetFlags.None);
+        _availableCommandBuffers.Enqueue(CurrentCommandBuffer);
         CurrentCommandBuffer = new CommandBuffer(); // we must reset the current command buffer otherwise it will trigger the asserts
     }
 

@@ -80,7 +80,8 @@ while (running)
 
     cl.Begin();
     cl.End();
-    device.ExecuteCommandList(cl);
+    cl.Reset();
+    //device.ExecuteCommandList(cl);
 }
 
 cl.Dispose();
