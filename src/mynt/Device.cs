@@ -17,6 +17,14 @@ public abstract class Device : IDisposable
     public abstract CommandList CreateCommandList();
 
     /// <summary>
+    /// Submits a <see cref="CommandList"/> for execution.
+    /// </summary>
+    /// <param name="cl">The <see cref="CommandList"/> to execute.</param>
+    /// <remarks>This operation is asynchronous and may not execute immediately when this is called.
+    /// However, command lists will always be executed in order of submission.</remarks>
+    public abstract void ExecuteCommandList(CommandList cl);
+    
+    /// <summary>
     /// Dispose of this <see cref="Device"/>.
     /// </summary>
     public abstract void Dispose();
