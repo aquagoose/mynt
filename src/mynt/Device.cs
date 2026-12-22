@@ -17,6 +17,13 @@ public abstract class Device : IDisposable
     public abstract CommandList CreateCommandList();
 
     /// <summary>
+    /// Creates a <see cref="Swapchain"/>.
+    /// </summary>
+    /// <param name="info">The <see cref="SwapchainInfo"/> describing the swapchain.</param>
+    /// <returns>The created <see cref="Swapchain"/>.</returns>
+    public abstract Swapchain CreateSwapchain(in SwapchainInfo info);
+
+    /// <summary>
     /// Submits a <see cref="CommandList"/> for execution.
     /// </summary>
     /// <param name="cl">The <see cref="CommandList"/> to execute.</param>

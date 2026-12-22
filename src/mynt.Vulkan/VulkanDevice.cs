@@ -94,6 +94,11 @@ internal sealed unsafe class VulkanDevice : Device
     public override CommandList CreateCommandList()
         => new VulkanCommandList(_vk, Device, Queues.GraphicsIndex);
 
+    public override Swapchain CreateSwapchain(in SwapchainInfo info)
+    {
+        throw new NotImplementedException();
+    }
+
     public override void ExecuteCommandList(CommandList cl)
     {
         VulkanCommandList vulkanCl = (VulkanCommandList) cl;
