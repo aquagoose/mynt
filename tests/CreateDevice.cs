@@ -64,6 +64,14 @@ Surface surface = instance.CreateSurface(in surfaceInfo);
 Device device = instance.CreateDevice(surface);
 
 CommandList cl = device.CreateCommandList();
+Swapchain swapchain = device.CreateSwapchain(new SwapchainInfo()
+{
+    Surface = surface,
+    Format = Format.B8G8R8A8_UNorm,
+    Size = new Size2D(1280, 720),
+    PresentMode = PresentMode.Fifo,
+    NumBuffers = 2
+});
 
 bool running = true;
 while (running)
@@ -84,6 +92,7 @@ while (running)
     //device.ExecuteCommandList(cl);
 }
 
+swapchain.Dispose();
 cl.Dispose();
 
 device.Dispose();

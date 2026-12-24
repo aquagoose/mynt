@@ -1,7 +1,9 @@
 global using VkDevice = Silk.NET.Vulkan.Device;
 using System.Diagnostics;
 using Silk.NET.Core;
+using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
+using Silk.NET.Vulkan.Extensions.KHR;
 
 namespace mynt.Vulkan;
 
@@ -21,6 +23,9 @@ internal sealed unsafe class VulkanDevice : Device
         _vk = vk;
         _instance = instance;
         PhysicalDevice = physicalDevice;
+
+        string[] extensions = [KhrSwapchain.ExtensionName];
+        nint pExtensions = SilkMarshal.StringArrayToPtr(extensions);
 
         uint numQueueFamilies;
         _vk.GetPhysicalDeviceQueueFamilyProperties(PhysicalDevice, &numQueueFamilies, null);
@@ -71,15 +76,18 @@ internal sealed unsafe class VulkanDevice : Device
         }
 
         PhysicalDeviceFeatures features = new PhysicalDeviceFeatures();
-
+        
         DeviceCreateInfo deviceInfo = new()
         {
             SType = StructureType.DeviceCreateInfo,
 
+            EnabledExtensionCount = (uint) extensions.Length,
+            PpEnabledExtensionNames = (byte**) pExtensions,
+            
             QueueCreateInfoCount = queueIndex, // the index happens to double as a length
             PQueueCreateInfos = queueInfos,
             
-            PEnabledFeatures = &features
+            PEnabledFeatures = &features,
         };
 
         Instance.Log("Creating device.");
@@ -95,9 +103,7 @@ internal sealed unsafe class VulkanDevice : Device
         => new VulkanCommandList(_vk, Device, Queues.GraphicsIndex);
 
     public override Swapchain CreateSwapchain(in SwapchainInfo info)
-    {
-        throw new NotImplementedException();
-    }
+        => new VulkanSwapchain(_vk, _instance, PhysicalDevice, Device, in Queues, in info);
 
     public override void ExecuteCommandList(CommandList cl)
     {
